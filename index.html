@@ -1922,122 +1922,35 @@ function convertAPIData(api){
       });
 
 
-  /* ===================================================
-     PRECEDENTE PUN
-     
-     storico[0] = ultimo dato completo
-     storico[1] = giorno completo precedente
-  =================================================== */
+   function dailyChange(latest, field){
+    const parts = formatDate(latest.data).match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if(!parts) return null;
 
-  let previousPUN = null;
+    const [, day, month, year] = parts;
+    const yesterday = new Date(Date.UTC(+year, +month - 1, +day - 1));
+    const previousDate = formatDate(yesterday.toISOString());
 
-
-  if(storico.length > 0){
-
-    previousPUN =
-      storico[0];
-
-  }
-
-
-  /* ===================================================
-     PRECEDENTE PSV
-     
-     Anche per il PSV utilizziamo il dato precedente
-     rispetto all'ultimo PSV disponibile.
-  =================================================== */
-
-  let previousPSV = null;
-
-
-  if(storico.length > 1){
-
-    previousPSV =
-      storico[1];
-
-  }
-
-
-  /* ===================================================
-     VARIAZIONE PUN
-  =================================================== */
-
-  let punChange = null;
-
-
-  const currentPun =
-    Number(
-      latestPUN.pun_kwh
+    const previous = storico.find(row =>
+      formatDate(row.data) === previousDate &&
+      row[field] != null &&
+      Number.isFinite(Number(row[field])) &&
+      Number(row[field]) !== 0
     );
 
-
-  if(previousPUN){
-
-    const previousPun =
-      Number(
-        previousPUN.pun_kwh
-      );
-
-
-    if(
-      isFinite(previousPun) &&
-      previousPun !== 0
-    ){
-
-      punChange =
-        (
-          (
-            currentPun -
-            previousPun
-          ) /
-          previousPun
-        ) *
-        100;
-
+    const value = latest[field];
+    if(!previous || value == null || String(value).trim() === ""){
+      return null;
     }
 
+    const current = Number(value);
+    const prior = Number(previous[field]);
+    return Number.isFinite(current) ? (current - prior) / prior * 100 : null;
   }
 
-
-  /* ===================================================
-     VARIAZIONE PSV
-  =================================================== */
-
-  let psvChange = null;
-
-
-  const currentPsv =
-    Number(
-      latestPSV.psv_smc
-    );
-
-
-  if(previousPSV){
-
-    const previousPsv =
-      Number(
-        previousPSV.psv_smc
-      );
-
-
-    if(
-      isFinite(previousPsv) &&
-      previousPsv !== 0
-    ){
-
-      psvChange =
-        (
-          (
-            currentPsv -
-            previousPsv
-          ) /
-          previousPsv
-        ) *
-        100;
-
-    }
-
-  }
+  const currentPun = Number(latestPUN.pun_kwh);
+  const currentPsv = Number(latestPSV.psv_smc);
+  const punChange = dailyChange(latestPUN, "pun_kwh");
+  const psvChange = dailyChange(latestPSV, "psv_smc");
 
 
   /* ===================================================
