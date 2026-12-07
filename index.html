@@ -3922,6 +3922,73 @@ function drawChart(rows){
    SOCIAL CARD
 ===================================================== */
 
+function drawSocialGauge(ctx, left, {label, value, unit, date, change, accent}){
+  const centerX = left + 237.5;
+  const centerY = 399;
+  const radius = 130;
+  const hasChange = change != null && Number.isFinite(change);
+
+  ctx.save();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.roundRect(left, 175, 475, 435, 24);
+  ctx.fill();
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = accent;
+  ctx.font = "bold 30px Arial";
+  ctx.fillText(label, centerX, 224);
+
+  // La lancetta indica la variazione giornaliera. La cifra mostra anche i fuori scala.
+  ctx.lineWidth = 17;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#dce4ed";
+  ctx.beginPath();
+  ctx.arc(centerX, centerY, radius, Math.PI, 2 * Math.PI);
+  ctx.stroke();
+
+  if(hasChange){
+    const limit = 10;
+    const displayedChange = Math.max(-limit, Math.min(limit, change));
+    const angle = 1.5 * Math.PI + displayedChange * Math.PI / (2 * limit);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.lineTo(centerX + 108 * Math.cos(angle), centerY + 108 * Math.sin(angle));
+    ctx.stroke();
+
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, 8, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = "#526174";
+  ctx.font = "19px Arial";
+  ctx.fillText("−10%", centerX - radius, 431);
+  ctx.fillText("0%", centerX, 258);
+  ctx.fillText("+10%", centerX + radius, 431);
+
+  ctx.fillStyle = "#18212b";
+  ctx.font = "bold 53px Arial";
+  ctx.fillText(fmt(value, 5), centerX, 493);
+
+  ctx.fillStyle = "#526174";
+  ctx.font = "24px Arial";
+  ctx.fillText(unit + " · " + date, centerX, 530);
+
+  ctx.fillStyle = !hasChange || change === 0 ? "#526174" : change > 0 ? "#b42318" : "#16663e";
+  ctx.font = "bold 23px Arial";
+  ctx.fillText(
+    hasChange ? (change === 0 ? "0,0% vs giorno precedente" : plainChange(change)) :
+      "Variazione giornaliera indisponibile",
+    centerX, 572, 425
+  );
+  ctx.restore();
+}
+
+
 function generateSocial(){
 
   if(!DATA){
@@ -4000,125 +4067,23 @@ function generateSocial(){
   );
 
 
-  /* PUN */
+  drawSocialGauge(ctx, 55, {
+    label: "PUN INDEX GME",
+    value: DATA.latest.pun,
+    unit: "€/kWh",
+    date: DATA.latest.punDate,
+    change: DATA.latest.punChange,
+    accent: "#0b6bcb"
+  });
 
-  ctx.fillStyle =
-    "#ffffff";
-
-
-  ctx.fillRect(
-    55,
-    175,
-    970,
-    205
-  );
-
-
-  ctx.fillStyle =
-    "#0b6bcb";
-
-
-  ctx.font =
-    "bold 32px Arial";
-
-
-  ctx.fillText(
-    "PUN",
-    85,
-    225
-  );
-
-
-  ctx.fillStyle =
-    "#18212b";
-
-
-  ctx.font =
-    "bold 64px Arial";
-
-
-  ctx.fillText(
-    fmt(DATA.latest.pun,5) +
-    " €/kWh",
-    85,
-    300
-  );
-
-
-  ctx.font =
-    "23px Arial";
-
-
-  ctx.fillStyle =
-    "#6b7280";
-
-
-  ctx.fillText(
-    DATA.latest.punDate,
-    85,
-    345
-  );
-
-
-  /* PSV */
-
-  ctx.fillStyle =
-    "#ffffff";
-
-
-  ctx.fillRect(
-    55,
-    405,
-    970,
-    205
-  );
-
-
-  ctx.fillStyle =
-    "#d97706";
-
-
-  ctx.font =
-    "bold 32px Arial";
-
-
-  ctx.fillText(
-    "PSV",
-    85,
-    455
-  );
-
-
-  ctx.fillStyle =
-    "#18212b";
-
-
-  ctx.font =
-    "bold 64px Arial";
-
-
-  ctx.fillText(
-    fmt(DATA.latest.psv,5) +
-    " €/Smc",
-    85,
-    530
-  );
-
-
-  ctx.font =
-    "23px Arial";
-
-
-  ctx.fillStyle =
-    "#6b7280";
-
-
-  ctx.fillText(
-    DATA.latest.psvDate,
-    85,
-    575
-  );
-
+  drawSocialGauge(ctx, 550, {
+    label: "PSV",
+    value: DATA.latest.psv,
+    unit: "€/Smc",
+    date: DATA.latest.psvDate,
+    change: DATA.latest.psvChange,
+    accent: "#a84d0e"
+  });
 
   /* SPIEGAZIONE */
 
